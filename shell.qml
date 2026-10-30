@@ -74,6 +74,40 @@ ShellRoot {
         function close(): void {
             screenState.launcher = false;
         }
+
+        function reload(): void {
+            Quickshell.reload();
+        }
+    }
+
+    // Auto-recarga para refrescar cache de iconos al instalar o desinstalar programas
+    property bool pendingAppReload: false
+
+    Connections {
+        target: DesktopEntries
+        function onApplicationsChanged(): void {
+            if (!screenState.launcher)
+                appReloadTimer.restart();
+            else
+                root.pendingAppReload = true;
+        }
+    }
+
+    Connections {
+        target: screenState
+        function onLauncherChanged(): void {
+            if (!screenState.launcher && root.pendingAppReload) {
+                root.pendingAppReload = false;
+                appReloadTimer.restart();
+            }
+        }
+    }
+
+    Timer {
+        id: appReloadTimer
+        interval: 400
+        repeat: false
+        onTriggered: Quickshell.reload()
     }
 
     readonly property ShellScreen activeScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
@@ -133,7 +167,7 @@ ShellRoot {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottomMargin: 16
 
-            width: Math.min(900, win.screen.width * 0.75)
+            width: Math.min(480, win.screen.width * 0.9)
             implicitHeight: loader.implicitHeight
 
             // Panel: fondo heredado de end4 (surfaceContainer + transparencia del theme end4)

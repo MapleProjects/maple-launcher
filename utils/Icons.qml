@@ -140,11 +140,24 @@ Singleton {
         return "";
     }
 
+    function getAppIconPath(icon: string, fallback = "image-missing"): string {
+        if (!icon || icon.length === 0)
+            return Quickshell.iconPath(fallback);
+
+        if (icon.startsWith("/") || icon.startsWith("file://"))
+            return icon.startsWith("/") ? ("file://" + icon) : icon;
+
+        const clean = icon.replace(/\.(png|svg|xpm|ico)$/i, "");
+
+        if (Quickshell.hasThemeIcon && Quickshell.hasThemeIcon(clean))
+            return Quickshell.iconPath(clean);
+
+        return Quickshell.iconPath(clean, fallback);
+    }
+
     function getAppIcon(name: string, fallback: string): string {
         const icon = DesktopEntries.heuristicLookup(name)?.icon;
-        if (fallback !== "undefined")
-            return Quickshell.iconPath(icon, fallback);
-        return Quickshell.iconPath(icon);
+        return getAppIconPath(icon, fallback !== "undefined" ? fallback : "image-missing");
     }
 
     function getAppCategoryIcon(name: string, fallback: string): string {
