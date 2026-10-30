@@ -110,6 +110,14 @@ ShellRoot {
         onTriggered: Quickshell.reload()
     }
 
+    property real animProgress: screenState.launcher ? 1.0 : 0.0
+
+    Behavior on animProgress {
+        Anim {
+            type: Anim.DefaultSpatial
+        }
+    }
+
     readonly property ShellScreen activeScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
 
     property ScreenState screenState: ScreenState {
@@ -138,7 +146,7 @@ ShellRoot {
         id: win
 
         screen: screenState.modelData
-        visible: screenState.launcher
+        visible: root.animProgress > 0 || screenState.launcher
         color: "transparent"
 
         anchors.top: true
@@ -162,10 +170,10 @@ ShellRoot {
             focus: true
             Keys.onEscapePressed: screenState.launcher = false
 
-            // Dock anclado al borde inferior, centrado
+            // Dock anclado al borde inferior, fusionado abajo
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottomMargin: 16
+            anchors.bottomMargin: 0
 
             width: loader.item ? loader.item.implicitWidth : 0
             height: loader.item ? loader.item.implicitHeight : 0
@@ -175,13 +183,22 @@ ShellRoot {
             Behavior on width { Anim {} }
             Behavior on height { Anim {} }
 
-            // Panel: fondo heredado de end4 (surfaceContainer + transparencia del theme end4)
+            // Animacion de abajo hacia arriba
+            transform: Translate {
+                y: (contentHost.height + 20) * (1 - root.animProgress)
+            }
+            opacity: root.animProgress
+
+            // Panel: fondo heredado de end4, fusionado abajo (esquinas superiores redondeadas)
             Rectangle {
                 id: panel
                 anchors.fill: parent
                 color: root.mtSurface
                 opacity: root.mtBackgroundAlpha
-                radius: 18
+                topLeftRadius: 18
+                topRightRadius: 18
+                bottomLeftRadius: 0
+                bottomRightRadius: 0
                 border.color: Qt.alpha(root.mtPrimary, 0.25)
                 border.width: 1
 
