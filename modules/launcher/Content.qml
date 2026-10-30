@@ -19,21 +19,20 @@ Item {
     readonly property int padding: Tokens.padding.large
     readonly property int rounding: Tokens.rounding.extraLarge
 
-    implicitWidth: listWrapper.width + padding * 2
+    implicitWidth: listWrapper.implicitWidth + padding * 2
     implicitHeight: search.height + listWrapper.height + padding + search.anchors.bottomMargin
 
     Item {
         id: listWrapper
 
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.leftMargin: root.padding
-        anchors.rightMargin: root.padding
+        implicitWidth: list.implicitWidth
+        width: implicitWidth
+        implicitHeight: list.height + root.padding
+        height: implicitHeight
+
+        anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: search.top
         anchors.bottomMargin: root.padding
-
-        implicitHeight: list.height + root.padding
-        height: list.height + root.padding
 
         ContentList {
             id: list
