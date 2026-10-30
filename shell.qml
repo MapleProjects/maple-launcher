@@ -167,7 +167,8 @@ ShellRoot {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottomMargin: 16
 
-            width: Math.min(480, win.screen.width * 0.9)
+            width: Math.min(580, win.screen.width * 0.85)
+            height: loader.item ? loader.item.implicitHeight : 0
             implicitHeight: loader.implicitHeight
 
             // Panel: fondo heredado de end4 (surfaceContainer + transparencia del theme end4)

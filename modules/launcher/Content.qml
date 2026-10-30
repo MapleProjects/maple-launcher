@@ -25,12 +25,15 @@ Item {
     Item {
         id: listWrapper
 
-        implicitWidth: list.width
-        implicitHeight: list.height + root.padding
-
-        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: root.padding
+        anchors.rightMargin: root.padding
         anchors.bottom: search.top
         anchors.bottomMargin: root.padding
+
+        implicitHeight: list.height + root.padding
+        height: list.height + root.padding
 
         ContentList {
             id: list
