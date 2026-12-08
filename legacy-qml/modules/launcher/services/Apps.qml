@@ -13,7 +13,12 @@ Searcher {
 
         if (entry.runInTerminal)
             Quickshell.execDetached({
-                command: [...GlobalConfig.general.apps.terminal, `${Quickshell.shellDir}/assets/wrap_term_launch.sh`, ...entry.command],
+                command: ["systemd-run", "--user", "--scope", "--quiet", "--slice=app.slice", "--", ...GlobalConfig.general.apps.terminal, `${Quickshell.shellDir}/assets/wrap_term_launch.sh`, ...entry.command],
+                workingDirectory: entry.workingDirectory
+            });
+        else if (entry.command && entry.command.length > 0)
+            Quickshell.execDetached({
+                command: ["systemd-run", "--user", "--scope", "--quiet", "--slice=app.slice", "--", ...entry.command],
                 workingDirectory: entry.workingDirectory
             });
         else

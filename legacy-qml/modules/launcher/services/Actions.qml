@@ -51,7 +51,7 @@ Searcher {
             } else {
                 list.screenState.launcher = false;
                 if (!SessionManager.exec(command))
-                    Quickshell.execDetached(command);
+                    Quickshell.execDetached(["systemd-run", "--user", "--scope", "--quiet", "--slice=app.slice", "--", ...command]);
             }
         }
     }

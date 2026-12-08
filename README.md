@@ -1,40 +1,25 @@
 # Maple Launcher
 
-Dock / launcher de aplicaciones para [Quickshell](https://github.com/Quickshell/Quickshell), adaptado como componente independiente para Hyprland (sin depender del entorno ni paquete `caelestia-shell-git`).
+Dock / launcher nativo en Rust para Hyprland (`wlr-layer-shell` + `wl_shm` + `pangocairo` + `librsvg` + `sqlite3`).
 
 ## Características
 
-- Grid de aplicaciones con buscador integrado.
-- Selector dinámico de fondos de pantalla (escribir `wallpaper` en el buscador).
-- Acciones, conversiones y cálculo matemático integrados.
-- Despliegue centrado en el monitor activo enfocado (`Hyprland.focusedMonitor`).
-- Hereda dinámicamente el esquema de colores Material 3 y la transparencia del escritorio activo.
-
-## Requisitos
-
-- **Hyprland** (requiere soporte Wayland LayerShell).
-- **quickshell** (`quickshell-git`).
-- Soporte para componentes QML Caelestia en `/usr/lib/qt6/qml/Caelestia`.
+- Arranque instantáneo vía daemon residente sobre socket Unix (`$XDG_RUNTIME_DIR/maple-launcher.sock`) con consumo mínimo (~5–15 MB PSS en reposo, sin dependencias de Qt/QML/GPU).
+- Aislamiento de aplicaciones lanzadas en `app.slice` mediante `systemd-run --user --collect`.
+- Historial de frecuencia compatible con `~/.local/state/caelestia/apps.sqlite`.
+- Hereda tema Material 3 (`~/.local/state/quickshell/user/generated/material_colors.scss`), transparencia (`~/.config/illogical-impulse/config.json`) y opciones de `~/.config/caelestia/shell.json` con recarga automática vía `inotify`.
+- Modos integrados (`>calc` con `qalc`, `>wallpaper` con `switchwall.sh`, acciones de sesión y prefijos `@i/@c/@d/@e/@w/@g/@k/@t`).
 
 ## Instalación
 
 ```bash
-git clone https://github.com/MapleProjects/maple-launcher
-cd maple-launcher
 chmod +x install.sh
 ./install.sh
 ```
 
-El script copia los módulos autónomos a `~/.config/quickshell/maple-launcher/` y registra la unidad systemd de usuario `maple-launcher.service`.
-
-## Uso
-
-```bash
-qs -c maple-launcher ipc call launcher toggle
-```
-
-En la configuración de Hyprland (`custom/keybinds.lua`):
+## Uso en Hyprland (`custom/keybinds.lua`)
 
 ```lua
-hl.bind("SUPER + D", hl.dsp.exec_cmd("systemctl --user start maple-launcher.service; qs -c maple-launcher ipc call launcher toggle"))
+hl.bind("SUPER + D", hl.dsp.exec_cmd("/home/maple/.local/bin/maple-launcher toggle"),
+    { description = "App: Launcher" })
 ```
